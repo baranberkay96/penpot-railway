@@ -1,5 +1,7 @@
 # Deploy and Host Penpot with Railway
 
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/penpot-2-design-and-prototyping?referralCode=20H68q)
+
 Penpot is an open-source design and prototyping platform for product teams, built on open standards like SVG, CSS and HTML. This community template runs Penpot 2 on Railway with its backend, exporter, MCP server, PostgreSQL, Valkey and a Railway Bucket for images and fonts.
 
 ## About Hosting Penpot
