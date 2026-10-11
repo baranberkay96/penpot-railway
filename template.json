@@ -1,0 +1,472 @@
+{
+  "name": "Penpot 2 Design and Prototyping",
+  "description": "Open-source Figma alternative for design and prototyping, fully yours.",
+  "category": "Other",
+  "tags": [
+    "penpot",
+    "design",
+    "prototyping",
+    "figma-alternative",
+    "ui-design",
+    "collaboration"
+  ],
+  "image": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/penpot.svg",
+  "services": {
+    "Frontend": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/penpot.svg",
+      "startCommand": null,
+      "healthcheckPath": "/healthz",
+      "healthcheckTimeout": 300,
+      "restartPolicyType": "ALWAYS",
+      "numReplicas": 1,
+      "publicDomain": true,
+      "targetPort": 8080,
+      "tcpProxy": null,
+      "volume": null,
+      "source": {
+        "repo": "baranberkay96/penpot-railway",
+        "rootDirectory": "/services/frontend"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "nginx port (domain and healthcheck).",
+          "required": false
+        },
+        "PENPOT_FLAGS": {
+          "defaultValue": "${{Backend.PENPOT_FLAGS}}",
+          "description": "Same flags as the backend (baked into the web app's config.js).",
+          "required": true
+        },
+        "PENPOT_PUBLIC_URI": {
+          "defaultValue": "${{Backend.PENPOT_PUBLIC_URI}}",
+          "description": "Same public URL as the backend.",
+          "required": true
+        },
+        "PENPOT_BACKEND_URI": {
+          "defaultValue": "http://${{Backend.RAILWAY_PRIVATE_DOMAIN}}:6060",
+          "description": "Backend on the private network.",
+          "required": true
+        },
+        "PENPOT_EXPORTER_URI": {
+          "defaultValue": "http://${{Exporter.RAILWAY_PRIVATE_DOMAIN}}:6061",
+          "description": "Exporter on the private network.",
+          "required": true
+        },
+        "PENPOT_MCP_URI": {
+          "defaultValue": "http://${{MCP.RAILWAY_PRIVATE_DOMAIN}}:4401",
+          "description": "MCP server HTTP endpoint (private network).",
+          "required": false
+        },
+        "PENPOT_MCP_URI_WS": {
+          "defaultValue": "http://${{MCP.RAILWAY_PRIVATE_DOMAIN}}:4402",
+          "description": "MCP server websocket endpoint (private network).",
+          "required": false
+        },
+        "PENPOT_HTTP_SERVER_MAX_BODY_SIZE": {
+          "defaultValue": "${{Backend.PENPOT_HTTP_SERVER_MAX_BODY_SIZE}}",
+          "description": "Max request size, same as the backend.",
+          "required": false
+        }
+      }
+    },
+    "Backend": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/penpot.svg",
+      "startCommand": null,
+      "healthcheckPath": "/readyz",
+      "healthcheckTimeout": 600,
+      "restartPolicyType": "ALWAYS",
+      "numReplicas": 1,
+      "publicDomain": false,
+      "targetPort": null,
+      "tcpProxy": null,
+      "volume": null,
+      "source": {
+        "image": "penpotapp/backend:2.18.3"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "6060",
+          "description": "Backend port (healthcheck).",
+          "required": false
+        },
+        "PENPOT_FLAGS": {
+          "defaultValue": "enable-registration enable-login-with-password disable-email-verification enable-prepl-server enable-mcp",
+          "description": "Feature flags shared by frontend, backend and exporter (registration, login, MCP...). Edit here only.",
+          "required": true
+        },
+        "PENPOT_PUBLIC_URI": {
+          "defaultValue": "https://${{Frontend.RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public URL of Penpot. Change it here for a custom domain; the other services reference it.",
+          "required": true
+        },
+        "PENPOT_SECRET_KEY": {
+          "defaultValue": "${{secret(86, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Signs sessions and tokens; shared with the exporter. Never change after first boot.",
+          "required": true
+        },
+        "PENPOT_DATABASE_URI": {
+          "defaultValue": "postgresql://${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.PGDATABASE}}",
+          "description": "Postgres JDBC-style URI (private network).",
+          "required": true
+        },
+        "PENPOT_DATABASE_USERNAME": {
+          "defaultValue": "${{Postgres.PGUSER}}",
+          "description": "Database user.",
+          "required": true
+        },
+        "PENPOT_DATABASE_PASSWORD": {
+          "defaultValue": "${{Postgres.PGPASSWORD}}",
+          "description": "Database password.",
+          "required": true
+        },
+        "PENPOT_REDIS_URI": {
+          "defaultValue": "redis://default:${{Valkey.VALKEY_PASSWORD}}@${{Valkey.RAILWAY_PRIVATE_DOMAIN}}:6379/0",
+          "description": "Valkey (notifications, rate limits, exporter queue).",
+          "required": true
+        },
+        "PENPOT_HTTP_SERVER_HOST": {
+          "defaultValue": "::",
+          "description": "Listen on IPv4 and IPv6.",
+          "required": false
+        },
+        "PENPOT_HTTP_SERVER_PORT": {
+          "defaultValue": "6060",
+          "description": "Backend HTTP port.",
+          "required": false
+        },
+        "PENPOT_HTTP_SERVER_MAX_BODY_SIZE": {
+          "defaultValue": "367001600",
+          "description": "Max request size (350 MiB, upstream default).",
+          "required": false
+        },
+        "PENPOT_HTTP_SERVER_MAX_MULTIPART_BODY_SIZE": {
+          "defaultValue": "367001600",
+          "description": "Max upload size (350 MiB, upstream default).",
+          "required": false
+        },
+        "PENPOT_OBJECTS_STORAGE_BACKEND": {
+          "defaultValue": "s3",
+          "description": "Store images, fonts and thumbnails in S3 (the Railway Bucket via S3 Gateway).",
+          "required": true
+        },
+        "PENPOT_OBJECTS_STORAGE_S3_ENDPOINT": {
+          "defaultValue": "http://${{S3 Gateway.RAILWAY_PRIVATE_DOMAIN}}:${{S3 Gateway.PORT}}",
+          "description": "S3 Gateway on the private network.",
+          "required": true
+        },
+        "PENPOT_OBJECTS_STORAGE_S3_BUCKET": {
+          "defaultValue": "penpot",
+          "description": "Logical bucket = folder in the Railway Bucket; must be in the gateway's GATEWAY_BUCKETS.",
+          "required": true
+        },
+        "PENPOT_OBJECTS_STORAGE_S3_REGION": {
+          "defaultValue": "us-east-1",
+          "description": "Region used to sign requests to the gateway.",
+          "required": false
+        },
+        "AWS_ACCESS_KEY_ID": {
+          "defaultValue": "${{S3 Gateway.GATEWAY_ACCESS_KEY}}",
+          "description": "Gateway access key.",
+          "required": true
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "defaultValue": "${{S3 Gateway.GATEWAY_SECRET_KEY}}",
+          "description": "Gateway secret key.",
+          "required": true
+        },
+        "PENPOT_TELEMETRY_ENABLED": {
+          "defaultValue": "false",
+          "description": "Anonymous usage statistics to Penpot (set true to help the project).",
+          "required": false
+        },
+        "JVM_OPTS": {
+          "defaultValue": "-Xms256m -Xmx2g",
+          "description": "JVM heap limits. Raise -Xmx for very large files.",
+          "required": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Time for running requests to finish on redeploy.",
+          "required": false
+        }
+      }
+    },
+    "Exporter": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/penpot.svg",
+      "startCommand": null,
+      "healthcheckPath": "/readyz",
+      "healthcheckTimeout": 300,
+      "restartPolicyType": "ALWAYS",
+      "numReplicas": 1,
+      "publicDomain": false,
+      "targetPort": null,
+      "tcpProxy": null,
+      "volume": null,
+      "source": {
+        "image": "penpotapp/exporter:2.18.3"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "6061",
+          "description": "Exporter port (healthcheck).",
+          "required": false
+        },
+        "PENPOT_FLAGS": {
+          "defaultValue": "${{Backend.PENPOT_FLAGS}}",
+          "description": "Same flags as the backend.",
+          "required": true
+        },
+        "PENPOT_PUBLIC_URI": {
+          "defaultValue": "${{Backend.PENPOT_PUBLIC_URI}}",
+          "description": "Same public URL as the backend.",
+          "required": true
+        },
+        "PENPOT_INTERNAL_URI": {
+          "defaultValue": "http://${{Frontend.RAILWAY_PRIVATE_DOMAIN}}:8080",
+          "description": "Frontend on the private network; the headless browser renders exports from it.",
+          "required": true
+        },
+        "PENPOT_SECRET_KEY": {
+          "defaultValue": "${{Backend.PENPOT_SECRET_KEY}}",
+          "description": "Same secret key as the backend.",
+          "required": true
+        },
+        "PENPOT_REDIS_URI": {
+          "defaultValue": "${{Backend.PENPOT_REDIS_URI}}",
+          "description": "Same Valkey as the backend.",
+          "required": true
+        },
+        "PENPOT_HTTP_SERVER_HOST": {
+          "defaultValue": "::",
+          "description": "Listen on IPv4 and IPv6.",
+          "required": false
+        },
+        "PENPOT_HTTP_SERVER_PORT": {
+          "defaultValue": "6061",
+          "description": "Exporter HTTP port.",
+          "required": false
+        }
+      }
+    },
+    "MCP": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/penpot.svg",
+      "startCommand": null,
+      "healthcheckPath": null,
+      "healthcheckTimeout": null,
+      "restartPolicyType": "ALWAYS",
+      "numReplicas": 1,
+      "publicDomain": false,
+      "targetPort": null,
+      "tcpProxy": null,
+      "volume": null,
+      "source": {
+        "image": "penpotapp/mcp:2.18.3"
+      },
+      "variables": {
+        "PENPOT_MCP_SERVER_HOST": {
+          "defaultValue": "::",
+          "description": "Listen on IPv4 and IPv6 (image default is IPv4 only).",
+          "required": false
+        },
+        "PENPOT_MCP_SERVER_PORT": {
+          "defaultValue": "4401",
+          "description": "MCP HTTP port (proxied by the frontend at /mcp/stream and /mcp/sse).",
+          "required": false
+        },
+        "PENPOT_MCP_WEBSOCKET_PORT": {
+          "defaultValue": "4402",
+          "description": "Plugin websocket port (proxied at /mcp/ws).",
+          "required": false
+        }
+      }
+    },
+    "Valkey": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/valkey.svg",
+      "startCommand": "/bin/sh -c \"exec docker-entrypoint.sh valkey-server --requirepass $VALKEY_PASSWORD --maxmemory 128mb --maxmemory-policy volatile-lfu --appendonly no\"",
+      "healthcheckPath": null,
+      "healthcheckTimeout": null,
+      "restartPolicyType": "ON_FAILURE",
+      "publicDomain": false,
+      "targetPort": null,
+      "tcpProxy": null,
+      "volume": null,
+      "source": {
+        "image": "valkey/valkey:8.1.10"
+      },
+      "restartPolicyMaxRetries": 10,
+      "variables": {
+        "VALKEY_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\")}}",
+          "description": "Valkey password (generated).",
+          "required": true
+        },
+        "VALKEY_URL": {
+          "defaultValue": "redis://default:${{VALKEY_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:6379",
+          "description": "Connection URL on the private network.",
+          "required": false
+        }
+      }
+    },
+    "S3 Gateway": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/rclone.svg",
+      "startCommand": null,
+      "healthcheckPath": null,
+      "healthcheckTimeout": null,
+      "restartPolicyType": "ALWAYS",
+      "numReplicas": 1,
+      "publicDomain": false,
+      "targetPort": null,
+      "tcpProxy": null,
+      "volume": null,
+      "source": {
+        "repo": "baranberkay96/penpot-railway",
+        "rootDirectory": "/services/s3-gateway"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "9000",
+          "description": "Port of the S3 API on the private network.",
+          "required": false
+        },
+        "BUCKET_NAME": {
+          "defaultValue": "${{Bucket.BUCKET}}",
+          "description": "Railway Bucket name (S3 API name).",
+          "required": true
+        },
+        "BUCKET_ENDPOINT": {
+          "defaultValue": "${{Bucket.ENDPOINT}}",
+          "description": "Railway Bucket S3 endpoint.",
+          "required": true
+        },
+        "BUCKET_REGION": {
+          "defaultValue": "${{Bucket.REGION}}",
+          "description": "Railway Bucket region.",
+          "required": true
+        },
+        "BUCKET_ACCESS_KEY_ID": {
+          "defaultValue": "${{Bucket.ACCESS_KEY_ID}}",
+          "description": "Railway Bucket access key.",
+          "required": true
+        },
+        "BUCKET_SECRET_ACCESS_KEY": {
+          "defaultValue": "${{Bucket.SECRET_ACCESS_KEY}}",
+          "description": "Railway Bucket secret key.",
+          "required": true
+        },
+        "BUCKET_FORCE_PATH_STYLE": {
+          "defaultValue": "false",
+          "description": "Railway Buckets use virtual-hosted URLs; set true only if the Bucket's Credentials tab says path-style.",
+          "required": false
+        },
+        "BUCKET_PREFIX": {
+          "defaultValue": "",
+          "description": "Optional folder inside the Bucket for all gateway data (empty = Bucket root).",
+          "required": false
+        },
+        "GATEWAY_ACCESS_KEY": {
+          "defaultValue": "${{secret(20, \"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Access key Penpot signs with (generated).",
+          "required": true
+        },
+        "GATEWAY_SECRET_KEY": {
+          "defaultValue": "${{secret(40, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Secret key Penpot signs with (generated).",
+          "required": true
+        },
+        "GATEWAY_BUCKETS": {
+          "defaultValue": "penpot",
+          "description": "Space-separated logical buckets created as folders at start.",
+          "required": true
+        },
+        "GATEWAY_LOG_LEVEL": {
+          "defaultValue": "NOTICE",
+          "description": "rclone log level (ERROR, NOTICE, INFO, DEBUG).",
+          "required": false
+        }
+      }
+    },
+    "Postgres": {
+      "icon": "https://devicons.railway.app/i/postgresql.svg",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18"
+      },
+      "startCommand": null,
+      "healthcheckPath": null,
+      "healthcheckTimeout": null,
+      "restartPolicyType": "ON_FAILURE",
+      "restartPolicyMaxRetries": 10,
+      "publicDomain": false,
+      "targetPort": null,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/var/lib/postgresql/data"
+      },
+      "variables": {
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Location where the database will be initialized",
+          "required": true
+        },
+        "PGHOST": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Railway Private Domain Name.",
+          "required": true
+        },
+        "PGPORT": {
+          "defaultValue": "5432",
+          "description": "Port to connect to Postgres.",
+          "required": true
+        },
+        "PGUSER": {
+          "defaultValue": "${{ POSTGRES_USER }}",
+          "description": "Required variable for Data panel",
+          "required": true
+        },
+        "PGDATABASE": {
+          "defaultValue": "${{POSTGRES_DB}}",
+          "description": "Required variable for the data panel.",
+          "required": true
+        },
+        "PGPASSWORD": {
+          "defaultValue": "${{POSTGRES_PASSWORD}}",
+          "description": "Required variable for Data panel",
+          "required": true
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "railway",
+          "description": "Default database created when image is started.",
+          "required": true
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{PGUSER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{PGDATABASE}}",
+          "description": "URL to connect to Postgres (private network).",
+          "required": true
+        },
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "User to connect to Postgres DB",
+          "required": true
+        },
+        "SSL_CERT_DAYS": {
+          "defaultValue": "820",
+          "description": "SSL certificate expiry in days.",
+          "required": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+          "description": "Password to connect to DB",
+          "required": true
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Allow Postgres to cleanly shut down",
+          "required": true
+        }
+      }
+    }
+  },
+  "buckets": [
+    "Bucket"
+  ]
+}
