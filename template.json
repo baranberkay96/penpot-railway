@@ -1,5 +1,5 @@
 {
-  "name": "Penpot 2 Design and Prototyping",
+  "name": "Penpot Design and Prototyping",
   "description": "Open-source Figma alternative for design and prototyping, fully yours.",
   "category": "Other",
   "tags": [
@@ -468,5 +468,6 @@
   },
   "buckets": [
     "Bucket"
-  ]
+  ],
+  "idSeed": "Penpot 2 Design and Prototyping"
 }

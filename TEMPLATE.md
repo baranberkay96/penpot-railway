@@ -1,8 +1,8 @@
-# Penpot 2 Design and Prototyping — composer spec
+# Penpot Design and Prototyping — composer spec
 
 | Field | Value |
 |---|---|
-| Listing name | **Penpot 2 Design and Prototyping** (version label `2` = Penpot major, written without "v" like Penpot's own "Penpot 2.0"; image tags `2.18.3`) |
+| Listing name | **Penpot Design and Prototyping** (version label `2` = Penpot major, written without "v" like Penpot's own "Penpot 2.0"; image tags `2.18.3`) |
 | Description | Open-source Figma alternative for design and prototyping, fully yours. (70 chars) |
 | Category | Other |
 | Tags | penpot, design, prototyping, figma-alternative, ui-design, collaboration |
